@@ -1,0 +1,13 @@
+# Generated data (recreate it with generate_data.py)
+*.csv
+
+# Local secrets (database passwords)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
