@@ -1,3 +1,5 @@
+-- Benchmark: users reachable from user 5000 within k hops (k = 1..5)
+-- Each query runs 5 times (\watch); ignore the first run, take the median
 \timing on
 
 --k=1

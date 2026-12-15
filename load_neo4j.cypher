@@ -1,3 +1,6 @@
+// Load the social network into Neo4j (CSV files must be in the instance Import folder)
+// After reloading, recreate the GDS projection (see algorithms_neo4j.cypher)
+
 MATCH (n) DETACH DELETE n; 
 
 LOAD CSV WITH HEADERS FROM 'file:///users_10000.csv' AS row
@@ -9,5 +12,3 @@ LOAD CSV WITH HEADERS FROM 'file:///friendships_10000.csv' AS row
 MATCH (a:User {id: toInteger(row.user_id)})
 MATCH (b:User {id: toInteger(row.friend_id)})
 CREATE (a)-[:FRIENDS_WITH {since: toInteger(row.since), messages: toInteger(row.messages), distance: toInteger(row.distance)}]->(b);
-
-MATCH (u:User {id: 1})-[r:FRIENDS_WITH]-(f) RETURN u, r, f;
