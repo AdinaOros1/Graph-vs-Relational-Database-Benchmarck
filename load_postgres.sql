@@ -24,7 +24,7 @@ distance int);
 
 create index idx_friendships_friend_id on friendships (friend_id);
 
-create view friends as select user_id, friend_id from friendships union all select friend_id as user_id, user_id as friend_id from friendships; --view to find the friends of every user
+create view friends as select user_id, friend_id, distance from friendships union all select friend_id as user_id, user_id as friend_id, distance from friendships; --view to find the friends of every user (with the cost of each friendship)
 
 -- Check: expect 10000 users and 49848 friendships
 SELECT COUNT(*) FROM users;

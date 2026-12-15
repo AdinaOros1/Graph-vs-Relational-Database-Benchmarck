@@ -10,25 +10,15 @@ ORDER BY friends_count DESC
 LIMIT 10;
 
 -- 2. Cheapest path from user 5000 to user 9999 in plain SQL
--- Enumerates ALL paths up to N hops and keeps the cheapest one.
--- Change the limit in cardinality(p.path) <= 4 to try 5 or 6 hops
--- (6 hops takes about a minute; the optimal path needs 10 hops).
-WITH RECURSIVE edges AS (
-    SELECT user_id AS a, friend_id AS b, distance FROM friendships
+-- Same idea as the k-hop query, plus a column that adds up the cost.
+-- It goes to every friend at each step (all possible paths), so it needs a hop limit:
+-- change p.hops < 4 to 5 or 6 to go further (6 takes about a minute; the best path needs 10 hops).
+WITH RECURSIVE paths(id, hops, cost) AS (
+    SELECT 5000, 0, 0                                    -- start: user 5000, 0 hops, cost 0
     UNION ALL
-    SELECT friend_id, user_id, distance FROM friendships
-),
-paths(id, path, cost) AS (
-    SELECT 5000, ARRAY[5000], 0
-    UNION ALL
-    SELECT e.b, p.path || e.b, p.cost + e.distance
+    SELECT f.friend_id, p.hops + 1, p.cost + f.distance  -- go to each friend, add the cost
     FROM paths p
-    JOIN edges e ON e.a = p.id
-    WHERE e.b <> ALL(p.path)
-      AND cardinality(p.path) <= 4
+    JOIN friends f ON f.user_id = p.id
+    WHERE p.hops < 4                                     -- stop after 4 hops
 )
-SELECT path, cost
-FROM paths
-WHERE id = 9999
-ORDER BY cost
-LIMIT 1;
+SELECT MIN(cost) FROM paths WHERE id = 9999;             -- cheapest way to reach user 9999
